@@ -42,43 +42,63 @@ def paddle_player(pos_y_player_paddle, player_paddle_speed):
     return pos_y_player_paddle, player_paddle_speed
 
 def IsTheGameOver(pos_y_paddle, pos_x_ball, pos_y_player_paddle, score):
-    running = True
-    if(int(pos_x_ball) == 457):
-        if((pos_y_paddle >= pos_y_player_paddle and pos_y_paddle <= 100 + pos_y_player_paddle)):
-            running = True
-            score +=1
+    HasScoreChanged = False
+    if(int(pos_x_ball) >= 458):
+        if not(pos_y_player_paddle <= pos_y_paddle <= pos_y_player_paddle+100):
+            IsGameRunning = False
         else:
-            running = False
-        
-    return running, score
+            IsGameRunning = True
+            score+=1
+            HasScoreChanged = True
+    else:
+        IsGameRunning = True
+    return IsGameRunning, score, HasScoreChanged
 
-def speed_addition(speed_paddle, speed_ball, score):
-    if(speed_ball< (speed_ball+score//5)):
-        speed_ball = speed_ball+score//5
-    if(speed_paddle< (speed_paddle+score//2)):
-        speed_paddle = speed_paddle+score//2
+def speed_addition(speed_paddle, speed_ball, score, HasScoreChanged):
+    if HasScoreChanged:
+        if score % 5 == 0:
+            speed_ball = min(speed_ball + 0.5, 8.0)
+        if score % 5 == 0:
+            speed_paddle = min(speed_paddle + 0.5, 7.0)
     return speed_paddle, speed_ball
 
-
+displaymsg = False
 running = True
 while running:
     screen.fill((255, 200, 200))
-    speed_paddle, speed_ball = speed_addition(speed_paddle, speed_ball, score)
-    running, score = IsTheGameOver(pos_y_paddle, pos_x_ball, pos_y_player_paddle, score)
-    pos_y_paddle, speed_paddle = paddle_auto(pos_y_paddle, speed_paddle)
-    pos_x_ball, speed_ball = ball_auto(pos_x_ball, speed_ball)
-    pos_y_player_paddle, player_paddle_speed = paddle_player(pos_y_player_paddle, player_paddle_speed)
+    if not displaymsg:
+        IsGameRunning, score, HasScoreChanged = IsTheGameOver(pos_y_paddle, pos_x_ball, pos_y_player_paddle, score)
+        speed_paddle, speed_ball = speed_addition(speed_paddle, speed_ball, score, HasScoreChanged)
+        pos_y_paddle, speed_paddle = paddle_auto(pos_y_paddle, speed_paddle)
+        pos_x_ball, speed_ball = ball_auto(pos_x_ball, speed_ball)
+        pos_y_player_paddle, player_paddle_speed = paddle_player(pos_y_player_paddle, player_paddle_speed)
     game.draw.line(screen,(255,0,0),(250,0),(250,500),5)
     game.draw.rect(screen,(0,130,0),(10,pos_y_paddle,20,100))
     game.draw.rect(screen,(0,130,0),(470,pos_y_player_paddle,20,100))
     game.draw.circle(screen,(0,130,0),(pos_x_ball,pos_y_paddle),12.5)
-    scorecard = font.render(str(score/2), True, (0, 0, 0))
+    scorecard = font.render(str(int(score)), True, (0, 0, 0))
     screen.blit(scorecard, (10, 200))
+    if not IsGameRunning:
+        speed_ball = 0
+        speed_paddle = 0
+        displaymsg = True
+    if displaymsg: 
+        game_over = font.render("GAME OVER press R", True, (0, 0, 0))
+        screen.blit(game_over, (150, 245))
+
     game.display.flip()
-    clock.tick(60)
+    clock.tick(100)
     for event in game.event.get():
         if event.type == game.QUIT:
             running = False
-
+        if (event.type == game.KEYDOWN and event.key == game.K_r):
+            speed_paddle = 1
+            speed_ball = 1
+            pos_y_paddle = 250
+            pos_x_ball = 250
+            player_paddle_speed = 5
+            pos_y_player_paddle = 0
+            score = 0
+            displaymsg = False
 
 game.quit()

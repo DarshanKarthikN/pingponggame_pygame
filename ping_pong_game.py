@@ -114,6 +114,6 @@ while running:
             score = 0
             displaymsg = False
             waiting_for_score = False
-            wait_time = 1000
+            wait_time = 500
 
 game.quit()

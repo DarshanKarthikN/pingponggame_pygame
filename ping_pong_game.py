@@ -17,7 +17,7 @@ pos_y_player_paddle = 0
 score = 0
 waiting_for_score = False
 kill_time = 0
-wait_time = 1000
+wait_time = 500
 
 
 def paddle_auto(pos_y_paddle, speed_paddle):
@@ -28,7 +28,11 @@ def paddle_auto(pos_y_paddle, speed_paddle):
 
 def ball_auto(pos_x_ball, speed_ball):
     pos_x_ball += speed_ball
-    if(pos_x_ball > 457.5 or pos_x_ball < 42.5):
+    if(pos_x_ball > 457.5):
+        pos_x_ball = 457.5
+        speed_ball = -speed_ball
+    if (pos_x_ball < 42.5):
+        pos_x_ball = 42.5 - speed_ball
         speed_ball = -speed_ball
     return pos_x_ball, speed_ball
 
@@ -47,7 +51,7 @@ def paddle_player(pos_y_player_paddle, player_paddle_speed):
 def IsTheGameOver(pos_y_paddle, pos_x_ball, pos_y_player_paddle, kill_time):
     global waiting_for_score
     HasScoreChanged = False
-    if(int(pos_x_ball) >= 458):
+    if(int(pos_x_ball) >= 457):
         if not(pos_y_player_paddle <= pos_y_paddle <= pos_y_player_paddle+100):
             IsGameRunning = False
             waiting_for_score = False
@@ -65,11 +69,10 @@ def speed_addition(speed_paddle, speed_ball, score, HasScoreChanged):
     global waiting_for_score, kill_time, wait_time
     if waiting_for_score and game.time.get_ticks() - kill_time >= wait_time:
         score += 1
-        wait_time += 500
         waiting_for_score = False
     if HasScoreChanged:
-        speed_ball = min(speed_ball + 0.5, 5)
-        speed_paddle = min(speed_paddle + 1, 15)
+        speed_ball = min(speed_ball + 1.0, 15)
+        speed_paddle = min(speed_paddle + 0.5, 5)
     return speed_paddle, speed_ball, score
 
 displaymsg = False

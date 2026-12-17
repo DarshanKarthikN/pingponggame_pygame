@@ -70,9 +70,10 @@ def speed_addition(speed_paddle, speed_ball, score, HasScoreChanged):
     if waiting_for_score and game.time.get_ticks() - kill_time >= wait_time:
         score += 1
         waiting_for_score = False
+    carry = speed_ball/abs(speed_ball)
     if HasScoreChanged:
-        speed_ball = min(speed_ball + 1.0, 15)
-        speed_paddle = min(speed_paddle + 0.5, 5)
+        speed_ball = carry*(min(abs(speed_ball) + 0.50, 15))
+        speed_paddle = min(speed_paddle + 0.25, 5)
     return speed_paddle, speed_ball, score
 
 displaymsg = False
